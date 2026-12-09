@@ -229,6 +229,26 @@ svg.tr{width:100%;height:auto}.tr .gr{stroke:var(--line);stroke-width:1}.tr .goa
 .yyr{margin-top:12px}.yykw{padding:4px 8px;border-radius:8px;margin-top:4px;background:var(--line)}.yykw.on{background:var(--good-soft);color:var(--good);font-weight:700}
 .yymodel{background:var(--accent-soft);border-radius:10px;padding:10px;margin:4px 0 6px;line-height:1.7}
 .miss{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}.mq{font-weight:700;line-height:1.5}.ma{margin:4px 0}.jkmiss{font-size:.75rem;padding:8px}
+.sch .smd{margin-top:8px}.smh{font-size:.9rem;margin-bottom:4px}
+.ttrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px}.ttc{border-radius:10px;padding:6px 2px;text-align:center;font-size:.78rem;min-height:2.4em;color:#3b3b3b}.ttc small{display:block;font-size:.62rem;opacity:.7}
+.evp{border-radius:10px;padding:6px 10px;margin-top:4px;font-size:.85rem;font-weight:600;display:flex;justify-content:space-between;align-items:center}.evdel{border:0;background:rgba(255,255,255,.7);border-radius:8px;font-size:.7rem;padding:2px 6px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.calh .tg{width:auto;padding:6px 16px}.calh b{font-size:1.15rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:#FFF9F5;border-radius:16px;padding:8px}
+.cw{text-align:center;font-size:.72rem;color:var(--muted);padding:2px 0}.cw.sun,.cc.sun .cn{color:#D9637C}.cw.sat,.cc.sat .cn{color:#4C8FD1}
+.cc{min-width:0;overflow:hidden;min-height:64px;border:0;background:#fff;border-radius:10px;padding:3px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;font:inherit}.cc.e{background:transparent}
+.cc.td{box-shadow:inset 0 0 0 2px #F4A6B7}.cc.sel{background:#FFEFF3}.cn{font-size:.78rem;font-weight:700}
+.cl{font-size:.56rem;border-radius:5px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}.cm{font-size:.56rem;color:var(--muted)}.cdot{width:5px;height:5px;border-radius:50%;background:#B8D8F0;margin:auto auto 2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.legend span{font-size:.7rem;border-radius:8px;padding:2px 8px}
+.evadd{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px}
+.tttab{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.ttcol{display:flex;flex-direction:column;gap:4px;text-align:center}
+.ctabs{display:grid;grid-template-columns:repeat(3,1fr);background:#F4EEF6;border-radius:12px;padding:3px;gap:3px;margin:6px 0}.ctabs button{border:0;background:transparent;border-radius:10px;padding:8px;font:inherit;font-weight:700;color:var(--muted)}.ctabs button.on{background:#fff;color:#B5487A;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ctoday{text-align:right;margin:-4px 0 6px}.ctoday .tg{width:auto;padding:4px 12px;font-size:.78rem}
+.cst{font-size:.56rem;border-radius:5px;padding:1px 3px;background:#EEF3FB;color:#2A4F8A;margin-top:auto}.cst.ok{background:#D6F0D3;color:#3E7D39}
+.wrow{display:grid;grid-template-columns:3em 1fr;gap:8px;width:100%;border:0;background:#fff;border-radius:12px;padding:8px;margin-top:6px;text-align:left;font:inherit}.wrow.td{box-shadow:inset 0 0 0 2px #F4A6B7}
+.wd{display:flex;flex-direction:column;align-items:center}.wd b{font-size:1.2rem}.wd span{font-size:.7rem;color:var(--muted)}.wrow.sun .wd{color:#D9637C}.wrow.sat .wd{color:#4C8FD1}
+.wc{display:flex;flex-direction:column;gap:3px;min-width:0}.wc .cl{font-size:.75rem;padding:2px 6px;border-radius:6px;white-space:normal}
+.wtt{display:flex;gap:2px;flex-wrap:wrap}.wtt i{font-style:normal;font-size:.66rem;border-radius:5px;padding:1px 4px;color:#3b3b3b}
+.wst{font-size:.75rem;color:#2A4F8A}.wst small{display:block;color:var(--muted)}.okc{color:var(--good)}
 </style>
 </head>
 <body>
@@ -1605,7 +1625,7 @@ function home(){
         : `<button class="sbtn" disabled><b>${s.name}</b><span>準備中</span></button>`).join("")}
     </div></section>`).join("");
   app.innerHTML = `
-    ${d<0?(JK_ON()?jkCard():"")+dailyCard():`<header><h1>期末テスト対策</h1><div class="sub">1年 第2学期 期末考査</div></header>
+    ${d<0?schoolMini()+(JK_ON()?jkCard():"")+dailyCard():`<header><h1>期末テスト対策</h1><div class="sub">1年 第2学期 期末考査</div></header>
     <div class="count">${countTxt}</div>`}
     ${gamePanel(todayN)}
     ${JK_ON()?"":planCard()}
@@ -1805,7 +1825,7 @@ function recordAnswer(q, pickTxt, ok){
       const key=q.u+"|"+q.c[0]+"|"+pickTxt; store.conf[key]=(store.conf[key]||0)+1; }
   }
 }
-function testDate(k){ if(daysTo("2026-11-20")<0) return ["jpn","mat","eng","sci","soc"].includes(k)?{date:"2027-01-07"}:null; for(const d of SUBJECTS) if(d.list.some(s=>s.id===k)) return d; return null; }
+function testDate(k){ if(daysTo("2026-11-20")<0) return ["jpn","mat","eng","sci","soc"].includes(k)?{date:"2027-01-08"}:null; for(const d of SUBJECTS) if(d.list.some(s=>s.id===k)) return d; return null; }
 function unitInfo(uid){
   const u=(store.us||{})[uid], k=UNIT_SUBJ[uid];
   const d=testDate(k), days=d?daysTo(d.date):9;
@@ -2124,7 +2144,7 @@ function wtCard(){ const b=store.best.wt57_50;
 
 
 
-/* ===== 実力テスト対策（1/7・8・9） ===== */
+/* ===== 実力テスト対策（1/8） ===== */
 // --- 1学期の基本問題（アプリに無かった分） ---
 BANK.mat.units.push({id:"jk_m1",name:"実力：正負の数",desc:"加減・乗除・累乗・四則（毎回ちがう問題）"},{id:"jk_m2",name:"実力：文字と式",desc:"表し方・1次式の計算・式の値（毎回ちがう問題）"});
 BANK.sci.units.push({id:"jk_s1",name:"実力：生物の観察と分類",desc:"顕微鏡・花のつくり・植物と動物の分類"});
@@ -2222,8 +2242,8 @@ Q.push(
 );
 
 // --- 1か月の計画 ---
-const JK_TEST="2027-01-07";
-const JK_ON=()=>{ const t=dnum(), a=dnum(new Date(2026,11,9)), b=dnum(new Date(2027,0,9)); return t>=a&&t<=b; };
+const JK_TEST="2027-01-08";
+const JK_ON=()=>{ const t=dnum(), a=dnum(new Date(2026,11,9)), b=dnum(new Date(2027,0,8)); return t>=a&&t<=b; };
 const T=(s,m,task,how,app)=>({s,m,task,how,app});
 const APPM=()=>T("アプリ",20,"今日のメニュー","復習・書く問題・英単語","dm");
 const QB={
@@ -2257,21 +2277,21 @@ function jkBuild(){
   const AP=b=>B(b,"アプリ",20,"今日のメニュー","復習・書く問題・英単語","dm");
   const MISS=(b,m,t)=>B(b,"ミスノート",m,t||"今日まちがえた問題の直し","まちがえた理由を1行で書く","");
   const days=[], R=["sci","soc","jpn"]; let wi=0, hi=0;
-  for(let d=new Date(2026,11,9); d<=new Date(2027,0,9); d.setDate(d.getDate()+1)){
+  for(let d=new Date(2026,11,9); d<=new Date(2027,0,8); d.setDate(d.getDate()+1)){
     const k=dkey(d), wd=d.getDay(), md=(d.getMonth()+1)*100+d.getDate(); let kind, ph, sl, bl;
     const hol=wd===0||wd===6||(md>=1225||md<=106);
     bl=hol?BL_HD:BL_WD;
-    if(md===107||md===108){ kind="test"; ph="テスト本番"; bl=BL_WD;
-      sl=[B("mo","直前",30,"今日の科目の最終チェック","ミスノートと教科書の太字だけ",""),B("ev","直前",60,"翌日の科目のミスノート","新しいことはしない",""),B("ev","アプリ",20,"まちがえた問題の見直し","今日の復習だけ","dm")]; }
-    else if(md===109){ kind="test"; ph="テスト本番（最終日）";
-      sl=[B("mo","直前",30,"今日の科目の最終チェック","ミスノートと教科書の太字だけ",""),B("nt","ふりかえり",20,"テストの手ごたえを書く","できた・できなかった問題をメモ","")]; }
+    if(md===107){ kind="pre"; ph="テスト前日（始業式）"; bl=BL_WD;
+      sl=[B("mo","直前",30,"暗記ものの最終チェック","用語・単語・漢字",""),B("ev","直前",60,"5教科のミスノートを見直す","新しいことはしない",""),AP("ev"),B("nt","準備",10,"持ち物の準備をして早く寝る","23時までに寝る","")]; }
+    else if(md===108){ kind="test"; ph="実力テスト本番"; bl=BL_WD;
+      sl=[B("mo","直前",30,"最終チェック","ミスノートと教科書の太字だけ",""),B("nt","ふりかえり",20,"テストの手ごたえを書く","できた・できなかった問題をメモ","")]; }
     else if(md===1231||md===101||md===102){ kind="lt"; ph="年末年始（軽め）"; sl=[AP("mo"),B("mo","英語",20,"英単語","まちがえた単語を書いて覚える","wr_eng")]; }
     else if(md>=103&&md<=106){ kind="fin"; ph="仕上げ（模擬テスト）";
       const MT=(b,s)=>B(b,s,60,"模擬テスト：1・2学期の定期テストを解き直す","50分で解いて、10分で丸つけ",""), FX=(b,s)=>B(b,s,30,"模擬テストの直し","まちがえた問題をミスノートへ","");
       sl= md===103?[MT("mo","数学"),FX("af","数学"),MT("af","英語"),FX("af","英語"),AP("nt"),MISS("nt",40,"ミスノートの見直し（数学・英語）")]
         : md===104?[MT("mo","理科"),FX("af","理科"),MT("af","社会"),FX("af","社会"),AP("nt"),MISS("nt",40,"ミスノートの見直し（理科・社会）")]
         : md===105?[MT("mo","国語"),FX("af","国語"),B("af","数学",40,"ミスノートの見直し","解き直して全部できるまで",""),BR("af"),B("af","英語",40,"ミスノートの見直し","解き直して全部できるまで",""),AP("nt"),MISS("nt",40,"ミスノートの見直し（理科・社会・国語）")]
-        : [B("mo","全教科",60,"ミスノートの総見直し","5教科すべて",""),B("af","全教科",60,"苦手単元の最終チェック","アプリの「にがて分析」を見る",""),BR("af"),B("af","全教科",50,"暗記ものの最終確認","用語・単語・漢字",""),AP("nt"),B("nt","準備",10,"持ち物の準備をして早く寝る","23時までに寝る","")]; }
+        : [B("mo","全教科",60,"ミスノートの総見直し","5教科すべて",""),B("af","全教科",60,"苦手単元の最終チェック","アプリの「にがて分析」を見る",""),BR("af"),B("af","全教科",50,"暗記ものの最終確認","用語・単語・漢字",""),AP("nt"),B("nt","準備",10,"始業式の準備","早めに寝て、学校の生活リズムにもどす","")]; }
     else if(md>=1225){ kind="wb"; ph="冬休み（応用）";
       sl=[mk("mo","mat",40,na("mat")),AP("mo"),mk("af","eng",40,na("eng")),mk("af","sci",35,na("sci")),BR("af"),mk("af","soc",35,na("soc")),mk("nt","jpn",30,na("jpn")),MISS("nt",30)]; }
     else if(hol){ kind="we"; ph="基本の定着"; const x=hi++%2===0?["sci","soc"]:["soc","sci"];
@@ -2303,7 +2323,7 @@ function jkBlocks(day){ const m=jkMode(day), slots=jkSlots(day);
 function jkReal(day){ return jkSlots(day).map((s,i)=>[s,i]).filter(([s])=>s.m>0&&s.s!=="休けい"); }
 function jkDone(k){ const day=jkDay(k); if(!day) return false; const c=((store.jk||{})[k]||{})[jkMode(day)||"n"]||{}; const r=jkReal(day); return r.length>0&&r.every(([s,i])=>c[i]||(s.app==="dm"&&dmMenuDone(k))); }
 function jkMin(day){ return jkReal(day).reduce((a,[s])=>a+s.m,0); }
-const KC={wd:"平日",we:"土日",wb:"冬休み",lt:"軽め",fin:"仕上げ",test:"テスト"};
+const KC={wd:"平日",we:"土日",wb:"冬休み",lt:"軽め",fin:"仕上げ",pre:"前日",test:"テスト"};
 function jkSlotHTML(day,today){ const c=((store.jk||{})[day.k]||{})[jkMode(day)||"n"]||{};
   return jkBlocks(day).map(b=>`<div class="jkbl"><b>${esc(b.l)}</b> ${b.s}〜${b.e}</div>`+b.items.map(it=>{ if(it.brk) return `<div class="jkbrk">${hm(it.t)} 10分休けい</div>`;
     const s=it.s, done=c[it.i]||(s.app==="dm"&&dmMenuDone(day.k));
@@ -2313,11 +2333,11 @@ function jkSlotHTML(day,today){ const c=((store.jk||{})[day.k]||{})[jkMode(day)|
 function jkModeHTML(day){ if(day.kind==="test"||day.kind==="lt") return ""; const m=jkMode(day);
   return `<div class="jkmode"><span class="sub">予定がある日は、勉強する時間帯を変えられるよ</span>${jkModes(day).map(([v,l])=>`<button class="tg ${m===v?"on":""}" data-jkmode="${day.k}|${v}">${l}</button>`).join("")}</div>`; }
 function jkCard(){ const k=dkey(new Date()), day=jkDay(k);
-  if(!day){ const t=jkDays()[0]; return `<header><h1>実力テスト対策</h1><div class="sub">1/7（木）・8（金）・9（土）5教科 ／ 1・2学期の範囲</div></header>
+  if(!day){ const t=jkDays()[0]; return `<header><h1>実力テスト対策</h1><div class="sub">1/8（金）5教科 ／ 1・2学期の範囲</div></header>
   <div class="pcard jkc"><div class="ph"><b>明日（12/9）からスタート</b><span>${jkMin(t)}分</span></div>${jkSlotHTML(t,false)}
   <div class="settings"><button class="tg" data-go="jk">1か月の計画を見る</button><button class="tg" data-go="howto">テスト勉強のやり方</button></div></div>`; }
   const dd=daysTo(JK_TEST), dn=jkDone(k);
-  return `<header><h1>実力テスト対策</h1><div class="sub">1/7（木）・8（金）・9（土）5教科 ／ 1・2学期の範囲</div></header>
+  return `<header><h1>実力テスト対策</h1><div class="sub">1/8（金）5教科 ／ 1・2学期の範囲</div></header>
   <div class="count"><div class="big">${dd>0?dd+"<small>日</small>":dd===0?"今日":"✓"}</div><div><b>${dd>0?"実力テストまで":dd===0?"実力テスト初日":"実力テスト期間"}</b></div><div class="sub">いまは「${esc(day.ph)}」の時期</div></div>
   <div class="pcard jkc"><div class="ph"><b>今日の計画</b><span>${KC[day.kind]}・${jkMin(day)}分</span></div>
    ${jkModeHTML(day)}
@@ -2336,9 +2356,11 @@ function jkView(){ const today=dkey(new Date()); let wk="", h="";
    <div class="ptrow"><span>12/25〜12/30</span><b>応用</b><span>文章題・記述・計算</span></div>
    <div class="ptrow"><span>12/31〜1/2</span><b>軽め</b><span>アプリ＋英単語</span></div>
    <div class="ptrow"><span>1/3〜1/6</span><b>仕上げ</b><span>模擬テスト・ミスノート</span></div>
+   <div class="ptrow"><span>1/7（始業式）</span><b>前日</b><span>ミスノートだけ・早く寝る</span></div>
+   <div class="ptrow"><span>1/8（金）</span><b>実力テスト本番</b><span>5教科</span></div>
    <div class="sub">ワークの基本問題 → アプリで確認 → まちがえたらミスノート、の順番でやろう。</div></div>
   <div class="acard"><h2>通知（リマインダー）</h2><div class="sub">スマホのカレンダーに、勉強の時間を通知つきで登録できます。始まる5分前と、始まる時間に通知が来ます。予定を変えた日は、その日の時間で登録されます。</div>
-   <div class="settings"><button class="primary" data-ics>カレンダーに登録する（今日から1/9まで）</button></div><div id="icsmsg" class="sub"></div></div>
+   <div class="settings"><button class="primary" data-ics>カレンダーに登録する（今日から1/8まで）</button></div><div id="icsmsg" class="sub"></div></div>
   ${h}`; }
 // --- カレンダー（.ics）で通知 ---
 function icsText(fromToday){ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//kimatsu//jk//JA","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:勉強の予定","X-WR-TIMEZONE:Asia/Tokyo"];
@@ -2587,13 +2609,90 @@ function missView(){ const items=missItems(), by={};
   :`<p class="note">今はまちがえた問題はありません。アプリでまちがえると、ここにたまります。</p>`}
   <p class="note">アプリの「復習」で正解を4回続けると、この一覧から消えます。</p>`; }
 
-if(daysTo("2026-11-20")<0){ for(const k of ["jpn","mat","eng","sci","soc"]) BANK[k].info="実力テスト 1/7（木）〜9（土） ／ 1・2学期の範囲 ／ 教科書・ワークと合わせて使おう"; for(const k of ["mus","art","pe","tg"]) BANK[k].info="次の定期テストに向けて ／ テスト2週間前から始めよう（ホームの「テスト勉強のやり方」）"; }
+/* ===== 学校の予定・時間割（学年通信から読み取り） ===== */
+// 時間割：TT["火1"]＝その曜日の1時間目の教科。写真が届いたら埋める。
+const TT={};
+const SUBJ_COLOR={国語:"#FAD4DC",数学:"#CFE6FA",英語:"#FFF1B8",理科:"#D5F2DF",社会:"#FFE0C7",音楽:"#EBDDFB",美術:"#FBE2F4",保健体育:"#D9F3F7",体育:"#D9F3F7",保体:"#D9F3F7",技術:"#E6EBD3",家庭:"#F7E6D8",技家:"#E6EBD3",道徳:"#EEEAE4",総合:"#E9EEF6",HR:"#EEEAE4",特活:"#EEEAE4",学活:"#EEEAE4",臨時:"#EEEAE4"};
+const EVC={test:["テスト","#F9C9D4","#B23A5A"],gyoji:["行事","#CDE7F7","#2A6F9E"],yasumi:["休み","#D6F0D3","#3E7D39"],han:["短縮・給食なし","#FFF0B3","#8A6D00"],mine:["自分の予定","#E3D7F7","#6A4BA0"]};
+// 12月の時程（▲＝授業なし）と行事（学年通信 第17号）
+const SCH={
+"2026-12-1":["火1","火2","火3","火4","火5","総合"],"2026-12-2":["水1","水2","水3","水4","水5","▲"],"2026-12-3":["道徳","木2","木3","木4","木5","木6"],"2026-12-4":["金1","金3","金4","金5","総合","総合"],
+"2026-12-7":["月1","月2","月3","月4","月5","美術"],"2026-12-8":["火1","火2","火3","火4","火5","総合"],"2026-12-9":["水1","水2","水3","水4","水5","▲"],"2026-12-10":["道徳","木2","木3","木4","木5","木6"],"2026-12-11":["金1","金2","金3","金4","金5","水5"],
+"2026-12-14":["月1","月2","月3","月4","月5","HR"],"2026-12-15":["火1","火2","火3","火4","火5","水3"],"2026-12-16":["水1","水2","水3","水4","水5","臨時"],"2026-12-17":["道徳","木3","木5","木6","▲","▲"],"2026-12-18":["金1","金2","金4","金5","▲","▲"],
+"2026-12-21":["月1","月4","月5","木5","▲","▲"],"2026-12-22":["木2","木6","火5","総合","▲","▲"],"2026-12-23":["水4","水5","総合","","▲","▲"],"2026-12-24":["特活","HR","▲","▲","▲","▲"]};
+const NOLUNCH=["2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
+const SEV=[
+["2026-12-1","gyoji","1・3年クラス訪問（6時間目）"],["2026-12-3","gyoji","放課後：生徒会選挙リハーサル"],["2026-12-4","gyoji","生徒会選挙（5・6時間目）"],
+["2026-12-14","gyoji","2学期のまとめ（6時間目）"],["2026-12-15","gyoji","まとめの評専・子ども安全の日"],
+["2026-12-17","han","三者懇談会（午前4時間・給食なし）"],["2026-12-18","han","三者懇談会（午前4時間・給食なし）"],["2026-12-21","han","三者懇談会（午前4時間・給食なし）"],
+["2026-12-22","han","1年学年集会（4時間目・体育館）／三者懇談会（給食なし）"],["2026-12-23","han","学期末整美作業（4時間目）／給食なし"],["2026-12-24","gyoji","終業式（1時間目）・生徒集会／給食なし"],
+["2026-12-25","yasumi","冬休み（〜1/6）"],
+
+["2026-12-29","yasumi","学校閉鎖（〜1/3）"],["2027-1-1","yasumi","元日"],["2027-1-7","gyoji","始業式"],["2027-1-8","test","実力テスト（5教科）"],
+["2027-1-11","yasumi","成人の日"],["2027-1-15","gyoji","子ども安全の日・避難訓練"],
+["2027-2-11","yasumi","建国記念の日"],["2027-2-12","gyoji","新入生説明会"],["2027-2-23","yasumi","天皇誕生日"],
+["2027-2-24","test","学年末テスト 1日目"],["2027-2-25","test","学年末テスト 2日目"],["2027-2-26","test","学年末テスト 3日目"],
+["2027-3-15","gyoji","卒業式予行"],["2027-3-16","gyoji","卒業証書授与式（予定）"],["2027-3-21","yasumi","春分の日"],["2027-3-22","yasumi","振替休日"],
+["2027-3-23","gyoji","大掃除"],["2027-3-24","gyoji","修了式"],["2027-3-25","yasumi","春休み"]];
+function isWinter(k){ const n=dnum(kdate(k)); return n>=dnum(new Date(2026,11,25))&&n<=dnum(new Date(2027,0,6)); }
+function evOf(k){ const a=SEV.filter(e=>e[0]===k).map(e=>({c:e[1],t:e[2]})); if(isWinter(k)&&k!=="2026-12-25") a.push({c:"yasumi",t:"冬休み"});
+  for(const m of (store.myev||[])) if(m.d===k) a.push({c:"mine",t:m.t,mine:m.id}); return a; }
+function ttName(code){ if(!code) return ""; if(code==="▲") return ""; return TT[code]||code; }
+function ttColor(code){ const n=ttName(code); return SUBJ_COLOR[n]||"#F1F1F1"; }
+function dayTT(k){ const r=SCH[k]; return r?r.map((c,i)=>({p:i+1,code:c,name:ttName(c)})).filter(x=>x.name):null; }
+function ttHTML(k){ const r=dayTT(k); if(!r) return `<div class="sub">授業はありません</div>`;
+  return `<div class="ttrow">${r.map(x=>`<div class="ttc" style="background:${ttColor(x.code)}"><small>${x.p}</small><b>${esc(x.name)}</b></div>`).join("")}</div>${NOLUNCH.includes(k)?`<div class="sub">給食なし（お弁当なし・午前で下校）</div>`:""}`; }
+function evHTML(k){ const ev=evOf(k); return ev.length?ev.map(e=>`<div class="evp" style="background:${EVC[e.c][1]};color:${EVC[e.c][2]}">${esc(e.t)}${e.mine?` <button class="evdel" data-evdel="${e.mine}">消す</button>`:""}</div>`).join(""):`<div class="sub">予定はありません</div>`; }
+function schoolMini(){ const t=new Date(), k1=dkey(t); const t2=new Date(t); t2.setDate(t2.getDate()+1); const k2=dkey(t2);
+  const one=(k,l,d)=>`<div class="smd"><div class="smh"><b>${l}</b> ${d.getMonth()+1}/${d.getDate()}（${"日月火水木金土"[d.getDay()]}）</div>${evOf(k).length?evHTML(k):""}${SCH[k]?ttHTML(k):(evOf(k).length?"":`<div class="sub">授業・予定なし</div>`)}</div>`;
+  return `<div class="pcard sch"><div class="ph"><b>学校の予定</b><button class="tg" data-go="school">カレンダー・時間割</button></div>${one(k1,"今日",t)}${one(k2,"明日",t2)}</div>`; }
+function studyHTML(k){ const day=jkDay(k), isT=k===dkey(new Date());
+  if(day) return `<div class="sub" style="margin-top:6px">${esc(day.ph)}・${KC[day.kind]}・${jkMin(day)}分</div>${jkModeHTML(day)}${jkSlotHTML(day,isT)}`;
+  return `<div class="sub">この日の勉強計画はまだありません。毎日の「今日のメニュー」（20分）をやろう。</div>`; }
+function dayLabel(d){ return `${d.getMonth()+1}/${d.getDate()}（${"日月火水木金土"[d.getDay()]}）`; }
+function schoolView(){ const today=dkey(new Date()); if(!S.sel) S.sel=today; if(!S.cmode) S.cmode="m";
+  const sd=kdate(S.sel), Y=sd.getFullYear(), M=sd.getMonth(), mode=S.cmode;
+  const tabs=`<div class="ctabs">${[["m","月"],["w","週"],["d","日"]].map(([v,l])=>`<button class="${mode===v?"on":""}" data-cmode="${v}">${l}</button>`).join("")}</div>`;
+  let title, body="";
+  if(mode==="m"){ title=`${Y}年${M+1}月`; const first=new Date(Y,M,1), days=new Date(Y,M+1,0).getDate(); let cells="";
+    for(let i=0;i<first.getDay();i++) cells+=`<div class="cc e"></div>`;
+    for(let d=1; d<=days; d++){ const k=Y+"-"+(M+1)+"-"+d, dw=new Date(Y,M,d).getDay(), ev=evOf(k), st=jkDay(k);
+      cells+=`<button class="cc ${k===today?"td":""} ${k===S.sel?"sel":""} ${dw===0?"sun":dw===6?"sat":""}" data-cday="${k}"><span class="cn">${d}</span>${ev.slice(0,2).map(e=>`<span class="cl" style="background:${EVC[e.c][1]};color:${EVC[e.c][2]}">${esc(e.t.replace(/（.*$/,"").slice(0,6))}</span>`).join("")}${ev.length>2?`<span class="cm">+${ev.length-2}</span>`:""}${st?`<span class="cst ${jkDone(k)?"ok":""}">${jkDone(k)?"✓":"📖"}${jkMin(st)}</span>`:""}</button>`; }
+    body=`<div class="cal"><div class="cw sun">日</div><div class="cw">月</div><div class="cw">火</div><div class="cw">水</div><div class="cw">木</div><div class="cw">金</div><div class="cw sat">土</div>${cells}</div>
+    <div class="legend">${Object.values(EVC).map(v=>`<span style="background:${v[1]};color:${v[2]}">${v[0]}</span>`).join("")}<span style="background:#EEF3FB;color:#2A4F8A">📖勉強（分）</span></div>
+    <div class="sub">日付をタップすると、その日の予定・時間割・勉強の予定が見られるよ。</div>`; }
+  else if(mode==="w"){ const st=new Date(sd); st.setDate(st.getDate()-st.getDay()); const en=new Date(st); en.setDate(en.getDate()+6);
+    title=`${dayLabel(st)}〜${dayLabel(en)}`;
+    for(let i=0;i<7;i++){ const d=new Date(st); d.setDate(d.getDate()+i); const k=dkey(d), ev=evOf(k), r=dayTT(k), sj=jkDay(k);
+      body+=`<button class="wrow ${k===today?"td":""} ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}" data-cday="${k}"><div class="wd"><b>${d.getDate()}</b><span>${"日月火水木金土"[d.getDay()]}</span></div>
+      <div class="wc">${ev.map(e=>`<span class="cl" style="background:${EVC[e.c][1]};color:${EVC[e.c][2]}">${esc(e.t)}</span>`).join("")}
+      ${r?`<div class="wtt">${r.map(x=>`<i style="background:${ttColor(x.code)}">${esc(x.name)}</i>`).join("")}</div>`:""}
+      ${sj?`<div class="wst">📖 勉強 ${jkMin(sj)}分 ${jkDone(k)?"<b class='okc'>✓できた</b>":""}<small>${esc([...new Set(sj.sl.filter(s=>s.m&&s.s!=="休けい").map(s=>s.s))].join("・"))}</small></div>`:""}
+      ${!ev.length&&!r&&!sj?`<span class="sub">予定なし</span>`:""}</div></button>`; } }
+  else { title=dayLabel(sd);
+    body=`<div class="pcard"><div class="ph"><b>予定</b></div>${evHTML(S.sel)}
+      <div class="evadd"><input id="evt" class="inp" placeholder="予定を追加（例：部活の試合）"><button class="primary" data-evadd>追加</button></div></div>
+     <div class="pcard"><div class="ph"><b>時間割</b></div>${SCH[S.sel]?ttHTML(S.sel):`<div class="sub">授業はありません</div>`}</div>
+     <div class="pcard jkc"><div class="ph"><b>勉強の予定</b></div>${studyHTML(S.sel)}</div>`; }
+  const ttTable=Object.keys(TT).length?`<div class="tttab">${["月","火","水","木","金"].map(w=>`<div class="ttcol"><b>${w}</b>${[1,2,3,4,5,6].map(p=>{ const c=w+p; return `<div class="ttc" style="background:${ttColor(c)}">${esc(TT[c]||"")}</div>`; }).join("")}</div>`).join("")}</div>`:`<div class="sub">時間割の写真が届いたら、ここに曜日ごとの表が出ます。今は学年通信の「火1」などの記号で表示しています。</div>`;
+  app.innerHTML=`<div class="top"><button class="back" data-go="home">← もどる</button></div>
+  <header><h1>学校の予定</h1><div class="sub">学年通信・年間カレンダーから読み取った予定と、勉強の予定</div></header>
+  ${tabs}
+  <div class="calh"><button class="tg" data-cmon="-1">◀</button><b>${title}</b><button class="tg" data-cmon="1">▶</button></div>
+  ${mode!=="d"&&S.sel!==today?"":""}<div class="ctoday"><button class="tg" data-ctoday>今日</button></div>
+  ${body}
+  ${mode==="m"?`<div class="acard"><h2>時間割</h2>${ttTable}</div>`:""}`; }
+function calMove(n){ const d=kdate(S.sel), m=S.cmode||"m"; if(m==="m"){ d.setDate(1); d.setMonth(d.getMonth()+n); } else d.setDate(d.getDate()+(m==="w"?7:1)*n); S.sel=dkey(d); render(); }
+function evAdd(){ const v=(document.getElementById("evt").value||"").trim(); if(!v) return; store.myev=store.myev||[]; store.myev.push({id:Date.now().toString(36),d:S.sel,t:v}); save(); render(); }
+function evDel(id){ store.myev=(store.myev||[]).filter(m=>m.id!==id); save(); render(); }
+
+if(daysTo("2026-11-20")<0){ for(const k of ["jpn","mat","eng","sci","soc"]) BANK[k].info="実力テスト 1/8（金） ／ 1・2学期の範囲 ／ 教科書・ワークと合わせて使おう"; for(const k of ["mus","art","pe","tg"]) BANK[k].info="次の定期テストに向けて ／ テスト2週間前から始めよう（ホームの「テスト勉強のやり方」）"; }
 const _unitName=unitName;
 unitName=function(id){ return id==="dm_rev"?"今日の復習":id==="dm_wr"?"書く問題":id==="dm_wd"?"英単語":id==="wt57_50"?"英単語テスト 50問":_unitName(id); };
 try{ srsMigrate(); }catch(e){}
 
 function render(){ renderCore(); try{ hwInit(); }catch(e){} }
-function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView, yy:yyList, yy1:yyView, top10:top10View, miss:missView})[S.view](); }
+function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView, yy:yyList, yy1:yyView, top10:top10View, miss:missView, school:schoolView})[S.view](); }
 
 app.addEventListener("keydown", e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="ans"&&!e.isComposing){ e.preventDefault(); submitIn(); } });
 app.addEventListener("click", e=>{
@@ -2606,6 +2705,12 @@ app.addEventListener("click", e=>{
   else if("retry" in t.dataset){ retryWrong(); }
   else if("copy" in t.dataset){ doCopy(); }
   else if("insub" in t.dataset){ submitIn(); }
+  else if(t.dataset.cday){ S.sel=t.dataset.cday; S.cmode="d"; render(); window.scrollTo(0,0); }
+  else if(t.dataset.cmon){ calMove(Number(t.dataset.cmon)); }
+  else if(t.dataset.cmode){ S.cmode=t.dataset.cmode; render(); }
+  else if("ctoday" in t.dataset){ S.sel=dkey(new Date()); render(); }
+  else if("evadd" in t.dataset){ evAdd(); }
+  else if(t.dataset.evdel){ evDel(t.dataset.evdel); }
   else if(t.dataset.yy){ S={view:"yy1",yy:t.dataset.yy}; render(); window.scrollTo(0,0); }
   else if("yychk" in t.dataset){ yyCheck(false); }
   else if(t.dataset.yyself){ yySelf(t.dataset.yyself); window.scrollTo(0,0); }
