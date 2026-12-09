@@ -1599,13 +1599,6 @@ function home(){
     <div class="count">${countTxt}</div>`}
     ${gamePanel(todayN)}
     ${JK_ON()?"":planCard()}
-    <button class="tbtn" data-go="timer"><b>${store.timer&&store.timer.run&&!store.timer.brk?"記録中のタイマーを見る":"勉強タイマー"}</b><span>紙の勉強も記録できる</span></button>
-    <button class="quick" data-quick><b>サクッと${PER_SET}問</b><span>${quickLabel()}</span></button>
-    <div class="stats">
-      <div class="stat"><b>${todayN}</b><span>今日といた問題</span></div>
-      <div class="stat"><b>${wrongN}</b><span>復習リスト</span></div>
-    </div>
-    <button class="review" data-start="review" ${wrongN?"":"disabled"}><span><b style="font-size:1rem;color:inherit;font-family:var(--font-body)">復習する</b><br><span class="sub">${wrongN?"まちがえた問題だけをもう一度":"まちがえた問題がここにたまります"}</span></span><b>${wrongN}問</b></button>
     <div class="hbtns"><button class="sumbtn alt" data-go="analysis">にがて分析<small>次にやる単元がわかる</small></button><button class="sumbtn" data-go="stats">成績まとめ<small>おうちの人に送る</small></button></div>
     ${days}
     <div class="badges"><h2>バッジ ${Object.keys(store.badges||{}).length}/${BADGES.length}</h2><div class="bgrid">${BADGES.map(b=>`<div class="bd ${(store.badges||{})[b.id]?"on":""}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join("")}</div></div>
@@ -2342,8 +2335,8 @@ function icsText(fromToday){ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-/
       const st=tmin(b.s), en=Math.max(tmin(b.e), its[its.length-1].t+its[its.length-1].s.m);
       const subj=[...new Set(its.map(x=>x.s.s))].join("・");
       L.push("BEGIN:VEVENT","UID:kd-"+day.k+"-"+bi+"@gakusyuukeikaku","DTSTAMP:"+utc(new Date(),0).replace(/T.*/,"T000000Z"),"DTSTART:"+utc(day.d,st),"DTEND:"+utc(day.d,en),
-        "SUMMARY:"+escI("勉強（"+b.l+"）"+subj),"DESCRIPTION:"+escI(its.map(x=>hm(x.t)+" "+x.s.s+"："+x.s.task).join("\n")+"\n\nhttps://gakusyuukeikaku.netlify.app"),
-        "URL:https://gakusyuukeikaku.netlify.app",
+        "SUMMARY:"+escI("勉強（"+b.l+"）"+subj),"DESCRIPTION:"+escI(its.map(x=>hm(x.t)+" "+x.s.s+"："+x.s.task).join("\n")+"\n\nhttps://hirotk2132.github.io/benkyo/"),
+        "URL:https://hirotk2132.github.io/benkyo/",
         "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+escI("あと5分で勉強（"+subj+"）"),"TRIGGER:-PT5M","END:VALARM",
         "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+escI("勉強の時間です（"+subj+"）"),"TRIGGER:PT0M","END:VALARM","END:VEVENT"); }); }
   L.push("END:VCALENDAR"); return L.join("\r\n"); }
@@ -2376,6 +2369,59 @@ function howtoView(){ app.innerHTML=`<div class="top"><button class="back" data-
   <div class="ptrow"><span>4</span><b>勉強中、スマホはアプリを使うときだけ</b><span></span></div></div>`; }
 function jkCheck(v){ const [k,i]=v.split("|"); const day=jkDay(k); store.jk=store.jk||{}; const o=(store.jk[k]=store.jk[k]||{}), mk=jkMode(day)||"n"; if(typeof o[mk]!=="object"||o[mk]===null) o[mk]={}; const was=jkDone(k); o[mk][i]=o[mk][i]?0:1; if(!was&&jkDone(k)) setTimeout(confetti,100); save(); render(); }
 function jkGo(a){ if(a==="dm"){ const m=DM(); const nx=DM_ITEMS.find(([id])=>!m[id]); if(nx) return startDM(nx[0]); return render(); } if(BANK[UNIT_SUBJ[a]]||GEN[a]||Q.some(q=>q.u===a)) start(a); }
+
+/* ===== 今週の授業（12/9〜）：音の速さ・鎌倉幕府 ===== */
+WEEKS.push({id:"wk2",label:"音の速さ・鎌倉幕府",from:"2026-12-09"});
+BANK.sci.units.push({id:"snd",name:"音の伝わる速さ（計算）",desc:"雷・花火・海の深さ・反射（毎回ちがう数字）"});
+BANK.soc.units.push({id:"kama",name:"鎌倉幕府の成立と執権政治",desc:"守護・地頭、御恩と奉公、承久の乱、御成敗式目"});
+Object.assign(UNIT_SUBJ,{snd:"sci",kama:"soc"});
+Object.assign(PAGES,{snd:"理科の教科書 P.161・プリントNo.54〜55",kama:"歴史の教科書 P.70〜71・プリントp.35"});
+const M=v=>v.toLocaleString()+"m";
+GEN.snd=[
+ ()=>{ const t=ri(2,8), d=340*t; return {u:"snd",q:`稲妻が光ってから${t}秒後に雷の音が聞こえた。雷が発生した場所までの距離は約何m？（音の速さ 340m/秒）`,c:opts(d,[d/2,d*2,340+t],M),e:`距離＝速さ×時間：340×${t}＝${d}m`}; },
+ ()=>{ const t=ri(2,6), d=340*t; return {u:"snd",q:`${(d/1000).toFixed(2).replace(/0$/,"")}km（${d}m）はなれた場所の花火。光が見えてから音が聞こえるまで何秒？（音の速さ 340m/秒）`,c:opts(t,[t*2,t+1,t-1>0?t-1:t+2],v=>v+"秒"),e:`時間＝距離÷速さ：${d}÷340＝${t}秒`}; },
+ ()=>{ const t=2*ri(2,6), d=1500*t/2; return {u:"snd",q:`船から海底へ音を出し、はね返って${t}秒後にもどってきた。海の深さは何m？（水中の音の速さ 1500m/秒）`,c:opts(d,[d*2,1500+t,d/2],M),e:`行って帰るので2でわる：1500×${t}÷2＝${d}m`}; },
+ ()=>{ const t=ri(2,6), d=340*t/2; return {u:"snd",q:`山に向かって声を出したら、${t}秒後にやまびこが聞こえた。山までの距離は何m？（音の速さ 340m/秒）`,c:opts(d,[d*2,340*t+340,d+170],M),e:`往復なので2でわる：340×${t}÷2＝${d}m`}; },
+ ()=>{ const t=ri(2,5), v=[330,340,350][ri(0,2)], d=v*t; return {u:"snd",q:`${d}mはなれた場所で鳴らした音が、${t}秒後に聞こえた。音の速さは毎秒何m？`,c:opts(v,[v*2,d+t,v-10],v=>"毎秒"+v+"m"),e:`速さ＝距離÷時間：${d}÷${t}＝${v}m/秒`}; }
+];
+Q.push(
+{id:"sd1",u:"snd",q:"花火の音が、光より遅れて聞こえるのはなぜ？",c:["音の速さが、光の速さよりはるかにおそいから","光の速さがおそいから","音は空気中を伝わらないから","花火の音は小さいから"],e:"光は秒速約30万km、音は秒速約340m。"},
+{id:"sd2",u:"snd",q:"音が伝わる速さがいちばん速いのは？",c:["鉄","水","空気","ヘリウム"],e:"空気 約331m/秒 ＜ ヘリウム 970 ＜ 水 1500 ＜ 鉄 5950。"},
+{id:"sd3",u:"snd",q:"光の伝わる速さは、1秒間に約何km？",c:["約30万km","約300km","約30km","約3000万km"],e:"光は1秒間に約30万km（地球7周半）。"},
+{id:"sd4",u:"snd",q:"秒速10mで岸壁に近づく船が汽笛を鳴らし、10秒後に反射音が聞こえた。はじめ岸壁から何mはなれていた？（音 340m/秒）",c:["1750m","1700m","3400m","1800m"],e:"音は10秒で3400m、船は100m進む。2×距離−100＝3400 → 距離＝1750m。"},
+{id:"km1",u:"kama",q:"1185年、源頼朝が国ごとに置いた、軍事・警察の役職は？",c:["守護","地頭","執権","六波羅探題"],e:"守護＝国ごと、地頭＝荘園・公領ごと。"},
+{id:"km2",u:"kama",q:"荘園や公領ごとに置かれ、年貢の取り立てなどをした役職は？",c:["地頭","守護","国司","執権"],e:"地頭。女性の地頭もいた。"},
+{id:"km3",u:"kama",q:"頼朝が義経をかくまったことを理由にほろぼした、平泉の一族は？",c:["奥州藤原氏","平氏","北条氏","蘇我氏"],e:"奥州藤原氏。中尊寺金色堂が有名。"},
+{id:"km4",u:"kama",q:"1192年、源頼朝が任命された官職は？",c:["征夷大将軍","関白","執権","太政大臣"],e:"征夷大将軍になり、鎌倉幕府を開いた。"},
+{id:"km5",u:"kama",q:"将軍が御家人の領地を保障したり、新しい領地をあたえたりすることは？",c:["御恩","奉公","執権","守護"],e:"御恩（ごおん）。"},
+{id:"km6",u:"kama",q:"御家人が、将軍のために命がけで戦ったり警備をしたりすることは？",c:["奉公","御恩","地頭","承久"],e:"奉公（ほうこう）。御恩と奉公の主従関係。"},
+{id:"km7",u:"kama",q:"頼朝の死後、北条氏が代々ついた、将軍を補佐する地位は？",c:["執権","関白","摂政","守護"],e:"執権政治。初代執権は北条時政。"},
+{id:"km8",u:"kama",q:"1221年、後鳥羽上皇が朝廷の力を取りもどそうと兵をあげた戦いは？",c:["承久の乱","壬申の乱","保元の乱","応仁の乱"],e:"幕府が勝利した。"},
+{id:"km9",u:"kama",q:"承久の乱のあと、朝廷と西国の武士を監視するために京都に置かれたのは？",c:["六波羅探題","大宰府","鎌倉府","京都所司代"],e:"六波羅探題。幕府の支配力が強まった。"},
+{id:"km10",u:"kama",q:"1232年、北条泰時が定めた武士の法律は？",c:["御成敗式目（貞永式目）","十七条の憲法","大宝律令","武家諸法度"],e:"頼朝以来の武士の慣習にもとづく。武士の法律の手本になった。"},
+{id:"km11",u:"kama",q:"頼朝の妻で、頼朝の死後に幕府の実権をにぎったのは？",c:["北条政子","北条時政","北条泰時","後鳥羽上皇"],e:"北条政子。父は北条時政。"}
+);
+Q.push(
+WKQ("wk2","s1","wr_sci","音の速さ〔m/秒〕を求める式。（　）÷ 時間",["距離","きょり"],"速さ＝距離÷時間。"),
+WKQ("wk2","s2","wr_sci","空気中を音が伝わる速さは、1秒間に約何m？（数字）",["340","340m","約340"],"約340m/秒。"),
+WKQ("wk2","s3","wr_sci","稲妻が光って5秒後に雷の音が聞こえた。何mはなれている？（音 340m/秒・数字）",["1700","1700m","約1700"],"340×5＝1700m。"),
+WKQ("wk2","s4","wr_sci","1.7kmはなれた場所の雷。光が見えてから音が聞こえるまで何秒？（数字）",["5","5秒"],"1700÷340＝5秒。"),
+WKQ("wk2","s5","wr_sci","音波が海底ではね返り9秒でもどった。海の深さは何m？（水中 1500m/秒・数字）",["6750","6750m"],"往復なので 1500×9÷2＝6750m。"),
+WKQ("wk2","h1","wr_soc","1185年、国ごとに置かれた軍事・警察の役職は？（漢字2字）","守護","守護。"),
+WKQ("wk2","h2","wr_soc","荘園・公領ごとに置かれた役職は？（漢字2字）","地頭","地頭。"),
+WKQ("wk2","h3","wr_soc","1192年、源頼朝が任命された官職は？（漢字5字）","征夷大将軍","征夷大将軍。"),
+WKQ("wk2","h4","wr_soc","将軍が御家人に領地を保障・あたえることは？（漢字2字）","御恩","御恩。"),
+WKQ("wk2","h5","wr_soc","御家人が将軍のために命がけで戦うことは？（漢字2字）","奉公","奉公。"),
+WKQ("wk2","h6","wr_soc","将軍と主従関係を結んだ武士を何という？（漢字3字）","御家人","御家人。"),
+WKQ("wk2","h7","wr_soc","頼朝の妻で、北条時政の娘は？（漢字4字）","北条政子","北条政子。"),
+WKQ("wk2","h8","wr_soc","将軍を補佐する役職で、北条氏が代々ついたのは？（漢字2字）","執権","執権。"),
+WKQ("wk2","h9","wr_soc","1221年、後鳥羽上皇が兵をあげた戦いは？（漢字4字）","承久の乱","承久の乱。"),
+WKQ("wk2","h10","wr_soc","承久の乱のあと京都に置かれ、朝廷と西国武士を監視した役所は？","六波羅探題","六波羅探題。"),
+WKQ("wk2","h11","wr_soc","1232年に北条泰時が定めた武士の法律は？",["御成敗式目","貞永式目"],"御成敗式目（貞永式目）。"),
+WKQ("wk2","h12","wr_soc","御成敗式目を定めた執権は？（漢字4字）","北条泰時","北条泰時。"),
+WKQ("wk2","h13","wr_soc","奥州藤原氏が平泉に建てた、金色にかがやく阿弥陀堂は？",["中尊寺金色堂","中尊寺"],"中尊寺金色堂。"),
+WKQ("wk2","h14","wr_soc","兄の頼朝と対立し、平泉でほろぼされた人物は？（漢字4字）","源義経","源義経。")
+);
 
 if(daysTo("2026-11-20")<0){ for(const k of ["jpn","mat","eng","sci","soc"]) BANK[k].info="実力テスト 1/7（木）〜9（土） ／ 1・2学期の範囲 ／ 教科書・ワークと合わせて使おう"; for(const k of ["mus","art","pe","tg"]) BANK[k].info="次の定期テストに向けて ／ テスト2週間前から始めよう（ホームの「テスト勉強のやり方」）"; }
 const _unitName=unitName;
