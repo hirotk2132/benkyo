@@ -219,6 +219,11 @@ svg.tr{width:100%;height:auto}.tr .gr{stroke:var(--line);stroke-width:1}.tr .goa
 .jkw{margin:18px 0 4px;font-size:1rem}.jkd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}.jkd.td{border:2px solid var(--accent)}
 .jkd summary{display:flex;gap:8px;align-items:center;cursor:pointer}.jkd summary .jkm{margin-left:auto;color:var(--good);font-weight:700}
 .kd{font-size:.7rem;border-radius:6px;padding:1px 6px;background:var(--line)}.k-wb,.k-fin{background:#FFF0D6;color:#8A5A00}.k-test{background:var(--bad-soft);color:var(--bad)}.k-lt{background:var(--good-soft);color:var(--good)}
+.hwc{width:100%;height:220px;background:#fff;border:2px dashed var(--line);border-radius:14px;touch-action:none;display:block}
+.hwbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hwans{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.hwa{font-size:1.4rem;font-weight:700;margin:4px 0 8px}.hwok,.hwng{border:0;border-radius:12px;padding:12px;font-weight:700;color:#fff}.hwok{background:var(--good)}.hwng{background:var(--bad)}
+.hwimg{width:100%;max-height:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px}.hwtg{margin-bottom:8px}
+.ugrp{margin:14px 0 2px;font-size:1rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1615,7 +1620,7 @@ function subj(){
     <div class="top"><button class="back" data-go="home">← もどる</button></div>
     <header><h1>${B.name}</h1><div class="sub">${B.info}</div></header>
     <div class="units">
-      ${B.units.map(unitBtn).join("")}
+      ${S.subj==="soc"?socSorted().map(x=>`<h2 class="ugrp">${x.g}</h2>`+x.us.map(unitBtn).join("")).join(""):B.units.map(unitBtn).join("")}
       <button class="ubtn mix" data-start="${mk}"><span class="n">全部ミックス</span><span class="d">${B.units.length}つの単元からランダムに10問</span>
         <span class="best">ベスト<b class="${b>=PASS?"clear":""}">${b==null?"–":b+"点"}</b></span></button>
     </div>
@@ -1681,7 +1686,9 @@ function answer(val, ok){
   const fb=app.querySelector(".fb"); if(fb) fb.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function inputArea(it,answered){
-  return `<div class="inbox"><input id="ans" class="inp big" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" ${it.q.num?'inputmode="text"':""} placeholder="ここに答えを入力" value="${answered?esc(it.pick):""}" ${answered?"disabled":""}>
+  if(answered&&it.hwImg) return `<div class="inbox"><img class="hwimg" src="${it.hwImg}" alt="手書きの答え"><div class="sub">自分で採点：${it.ok?"○ 書けた":"× まちがえた"}</div></div>`;
+  if(!answered&&store.hw) return hwToggle(it,answered)+hwArea(it);
+  return hwToggle(it,answered)+`<div class="inbox"><input id="ans" class="inp big" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" ${it.q.num?'inputmode="text"':""} placeholder="ここに答えを入力" value="${answered?esc(it.pick):""}" ${answered?"disabled":""}>
     ${answered?"":`<button class="primary" data-insub>答え合わせ</button>`}</div>`; }
 function tileArea(it,answered){
   if(!it.tiles){ it.tiles=shuffle(it.q.w.concat(it.q.x||[])); it.sel=[]; }
@@ -2423,12 +2430,41 @@ WKQ("wk2","h13","wr_soc","奥州藤原氏が平泉に建てた、金色にかが
 WKQ("wk2","h14","wr_soc","兄の頼朝と対立し、平泉でほろぼされた人物は？（漢字4字）","源義経","源義経。")
 );
 
+/* ===== 社会：地理・歴史の並び ===== */
+// 単元を足すときは、ここに [グループ, 並び順] を足す（地理＝教科書順、歴史＝時代順）
+const SOC_ORD={ jk_g1:["地理",10], eu:["地理",20], af:["地理",30], na:["地理",40], sa:["地理",50], oc:["地理",60],
+  hs:["歴史",10], hb:["歴史",20], hj:["歴史",30], kama:["歴史",70], wr_soc:["まとめ",10] };
+(BANK.soc.units.find(u=>u.id==="jk_g1")||{}).name="地理：世界の姿・日本の姿・気候・アジア州";
+(BANK.soc.units.find(u=>u.id==="kama")||{}).name="歴史：鎌倉幕府の成立と執権政治";
+function socSorted(){ const G=["地理","歴史","まとめ"]; const key=u=>SOC_ORD[u.id]||["まとめ",99];
+  return G.map(g=>({g,us:BANK.soc.units.filter(u=>key(u)[0]===g).sort((a,b)=>key(a)[1]-key(b)[1])})).filter(x=>x.us.length); }
+
+/* ===== 手書きモード ===== */
+function hwArea(it){ return `<div class="hwbox"><canvas id="hw" class="hwc"></canvas>
+  <div class="hwbtns"><button class="secondary" data-hwclear>書き直す</button><button class="primary" data-hwshow>答えを見る</button></div>
+  <div id="hwans" class="hwans" hidden><div class="sub">正解</div><div class="hwa">${esc((it.q.a||[it.q.c[0]]).join(" ／ "))}</div>
+   <div class="sub">自分の字とくらべて、正しく書けていたら○</div>
+   <div class="hwbtns"><button class="hwok" data-hwok="1">○ 書けた</button><button class="hwng" data-hwok="0">× まちがえた</button></div></div></div>`; }
+function hwToggle(it,answered){ return answered?"":`<button class="tg hwtg" data-hwtoggle>${store.hw?"⌨ 文字入力で答える":"✍ 手書きで答える"}</button>`; }
+function hwInit(){ const c=document.getElementById("hw"); if(!c||c._init) return; c._init=1;
+  const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1; c.width=r.width*dpr; c.height=r.height*dpr;
+  const x=c.getContext("2d"); x.scale(dpr,dpr); x.lineWidth=4; x.lineCap="round"; x.lineJoin="round"; x.strokeStyle=getComputedStyle(document.body).getPropertyValue("--ink")||"#222";
+  let dn=false; const pt=e=>{ const b=c.getBoundingClientRect(); return [e.clientX-b.left,e.clientY-b.top]; };
+  c.addEventListener("pointerdown",e=>{ dn=true; c.setPointerCapture(e.pointerId); const [a,b]=pt(e); x.beginPath(); x.moveTo(a,b); x.lineTo(a+.1,b+.1); x.stroke(); });
+  c.addEventListener("pointermove",e=>{ if(!dn) return; const [a,b]=pt(e); x.lineTo(a,b); x.stroke(); });
+  const up=()=>{ dn=false; }; c.addEventListener("pointerup",up); c.addEventListener("pointercancel",up); }
+function hwClear(){ const c=document.getElementById("hw"); if(c) c.getContext("2d").clearRect(0,0,c.width,c.height); }
+function hwShow(){ const a=document.getElementById("hwans"); if(a) a.hidden=false; const b=app.querySelector("[data-hwshow]"); if(b) b.hidden=true; if(a) a.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+function hwJudge(ok){ const it=S.items[S.i]; if(it.pick!==null) return; const c=document.getElementById("hw"); try{ it.hwImg=c?c.toDataURL("image/png"):null; }catch(e){}
+  answer("（手書き）", ok); }
+
 if(daysTo("2026-11-20")<0){ for(const k of ["jpn","mat","eng","sci","soc"]) BANK[k].info="実力テスト 1/7（木）〜9（土） ／ 1・2学期の範囲 ／ 教科書・ワークと合わせて使おう"; for(const k of ["mus","art","pe","tg"]) BANK[k].info="次の定期テストに向けて ／ テスト2週間前から始めよう（ホームの「テスト勉強のやり方」）"; }
 const _unitName=unitName;
 unitName=function(id){ return id==="dm_rev"?"今日の復習":id==="dm_wr"?"書く問題":id==="dm_wd"?"英単語":id==="wt57_50"?"英単語テスト 50問":_unitName(id); };
 try{ srsMigrate(); }catch(e){}
 
-function render(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView})[S.view](); }
+function render(){ renderCore(); try{ hwInit(); }catch(e){} }
+function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView})[S.view](); }
 
 app.addEventListener("keydown", e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="ans"&&!e.isComposing){ e.preventDefault(); submitIn(); } });
 app.addEventListener("click", e=>{
@@ -2441,6 +2477,10 @@ app.addEventListener("click", e=>{
   else if("retry" in t.dataset){ retryWrong(); }
   else if("copy" in t.dataset){ doCopy(); }
   else if("insub" in t.dataset){ submitIn(); }
+  else if("hwtoggle" in t.dataset){ store.hw=!store.hw; save(); render(); }
+  else if("hwclear" in t.dataset){ hwClear(); }
+  else if("hwshow" in t.dataset){ hwShow(); }
+  else if(t.dataset.hwok){ hwJudge(t.dataset.hwok==="1"); }
   else if(t.dataset.tile!=null){ const it=S.items[S.i]; it.sel.push(+t.dataset.tile); render(); }
   else if(t.dataset.untile!=null){ const it=S.items[S.i]; it.sel.splice(+t.dataset.untile,1); render(); }
   else if("tclear" in t.dataset){ S.items[S.i].sel=[]; render(); }
