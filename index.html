@@ -228,6 +228,7 @@ svg.tr{width:100%;height:auto}.tr .gr{stroke:var(--line);stroke-width:1}.tr .goa
 .yyin{width:100%;font-size:1rem;line-height:1.6;resize:vertical}.yycnt{margin:6px 0 10px}.yycnt span:first-child{font-weight:700;font-size:1.2rem}
 .yyr{margin-top:12px}.yykw{padding:4px 8px;border-radius:8px;margin-top:4px;background:var(--line)}.yykw.on{background:var(--good-soft);color:var(--good);font-weight:700}
 .yymodel{background:var(--accent-soft);border-radius:10px;padding:10px;margin:4px 0 6px;line-height:1.7}
+.miss{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}.mq{font-weight:700;line-height:1.5}.ma{margin:4px 0}.jkmiss{font-size:.75rem;padding:8px}
 </style>
 </head>
 <body>
@@ -1609,6 +1610,7 @@ function home(){
     ${gamePanel(todayN)}
     ${JK_ON()?"":planCard()}
     <div class="hbtns"><button class="sumbtn alt" data-go="top10">学年10位への勉強法<small>いつでも読める</small></button><button class="sumbtn alt" data-go="yy">時事の要約<small>50字にまとめる練習</small></button></div>
+    <div class="hbtns"><button class="sumbtn alt" data-go="miss">ミスノート<small>作り方とまちがえた問題</small></button><button class="sumbtn alt" data-go="howto">テスト勉強のやり方<small>副教科・テスト前</small></button></div>
     <div class="hbtns"><button class="sumbtn alt" data-go="analysis">にがて分析<small>次にやる単元がわかる</small></button><button class="sumbtn" data-go="stats">成績まとめ<small>おうちの人に送る</small></button></div>
     ${days}
     <div class="badges"><h2>バッジ ${Object.keys(store.badges||{}).length}/${BADGES.length}</h2><div class="bgrid">${BADGES.map(b=>`<div class="bd ${(store.badges||{})[b.id]?"on":""}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join("")}</div></div>
@@ -1625,7 +1627,7 @@ function subj(){
     <div class="top"><button class="back" data-go="home">← もどる</button></div>
     <header><h1>${B.name}</h1><div class="sub">${B.info}</div></header>
     <div class="units">
-      ${S.subj==="soc"?socSorted().map(x=>`<h2 class="ugrp">${x.g}</h2>`+x.us.map(unitBtn).join("")).join(""):B.units.map(unitBtn).join("")}
+      ${unitGroups(S.subj).map(x=>`<h2 class="ugrp">${x.g}</h2>`+x.us.map(unitBtn).join("")).join("")}
       <button class="ubtn mix" data-start="${mk}"><span class="n">全部ミックス</span><span class="d">${B.units.length}つの単元からランダムに10問</span>
         <span class="best">ベスト<b class="${b>=PASS?"clear":""}">${b==null?"–":b+"点"}</b></span></button>
     </div>
@@ -2307,7 +2309,7 @@ function jkSlotHTML(day,today){ const c=((store.jk||{})[day.k]||{})[jkMode(day)|
     const s=it.s, done=c[it.i]||(s.app==="dm"&&dmMenuDone(day.k));
     return `<div class="jks ${done?"dn":""}"><button class="jkck" data-jkck="${day.k}|${it.i}" ${today?"":"disabled"}>${done?"✓":""}</button>
     <div class="jkt"><span class="jktm">${hm(it.t)}〜 ${s.m}分</span><b><i class="sj">${esc(s.s)}</i>${esc(s.task)}</b>${s.how?`<small>${esc(s.how)}</small>`:""}</div>
-    ${today&&s.app?`<button class="jkgo" data-jkgo="${s.app}">▶</button>`:""}</div>`; }).join("")).join(""); }
+    ${today&&s.app?`<button class="jkgo" data-jkgo="${s.app}">▶</button>`:/ミスノート/.test(s.s+s.task)?`<button class="jkgo jkmiss" data-go="miss">やり方</button>`:""}</div>`; }).join("")).join(""); }
 function jkModeHTML(day){ if(day.kind==="test"||day.kind==="lt") return ""; const m=jkMode(day);
   return `<div class="jkmode"><span class="sub">予定がある日は、勉強する時間帯を変えられるよ</span>${jkModes(day).map(([v,l])=>`<button class="tg ${m===v?"on":""}" data-jkmode="${day.k}|${v}">${l}</button>`).join("")}</div>`; }
 function jkCard(){ const k=dkey(new Date()), day=jkDay(k);
@@ -2376,7 +2378,7 @@ function howtoView(){ app.innerHTML=`<div class="top"><button class="back" data-
   <div class="ptrow"><span>技術家庭</span><b>カタカナの用語（コールドチェーンなど）を正確に。食品群・切り方・盛り付け</b><span></span></div>
   <div class="ptrow"><span>音楽</span><b>授業でやった曲はすべて範囲。作詞・作曲者、記号、楽譜の読み方</b><span></span></div></div>
  <div class="acard"><h2>点数が上がる4つのルール</h2>
-  <div class="ptrow"><span>1</span><b>ミスノート：まちがえた問題・正しい答え・まちがえた理由を1行</b><span></span></div>
+  <div class="ptrow"><span>1</span><b>ミスノート：まちがえた問題・正しい答え・まちがえた理由を1行</b><span><button class="tg" data-go="miss">作り方</button></span></div>
   <div class="ptrow"><span>2</span><b>空らんゼロ：わからなくても何か書く。記号は必ず選ぶ</b><span></span></div>
   <div class="ptrow"><span>3</span><b>人に説明できたら合格</b><span></span></div>
   <div class="ptrow"><span>4</span><b>勉強中、スマホはアプリを使うときだけ</b><span></span></div></div>`; }
@@ -2540,7 +2542,50 @@ function top10View(){ app.innerHTML=`<div class="top"><button class="back" data-
   <div class="ptrow"><span>3</span><b>人に説明できたら合格。説明できないところは、まだ覚えていない</b><span></span></div>
   <div class="ptrow"><span>4</span><b>空らんゼロ。記号問題は必ずどれかを選ぶ</b><span></span></div>
   <div class="ptrow"><span>5</span><b>勉強中、スマホはアプリを使うときだけ。それ以外は別の部屋に</b><span></span></div></div>
- <div class="acard"><h2>7．ふりかえり</h2><div class="sub">毎週日曜に15分、お父さんと「勉強時間」「アプリの記録」「空らんゼロが守れたか」を見る。うまくいかなかった週は、どう直すかを自分で決めよう。続けた分だけ、点数は必ずついてくる。</div></div>`; }
+ ${MISS_HOW.replace("<h2>ミスノートの作り方</h2>","<h2>7．ミスノートの作り方</h2>")}
+ <div class="acard"><h2>8．ふりかえり</h2><div class="sub">毎週日曜に15分、お父さんと「勉強時間」「アプリの記録」「空らんゼロが守れたか」を見る。うまくいかなかった週は、どう直すかを自分で決めよう。続けた分だけ、点数は必ずついてくる。</div></div>`; }
+
+
+/* ===== 全教科：教科書順の並び（単元を足したら、ここの正しい位置に入れる） ===== */
+const UORDER={
+ jpn:[["読解・詩",["hyogen","bungaku"]],["文法",["bunpo"]],["古典",["koten","kana"]],["書く・まとめ",["wr_jpn","wr_jpn2","yoyaku"]]],
+ mat:[["1章 正負の数",["jk_m1"]],["2章 文字と式",["jk_m2"]],["3章 方程式",["eqc","eq"]],["4章 比例と反比例",["fnc","fn"]],["5章 平面図形",["geo"]],["まとめ",["wr_mat","ch_mat"]]],
+ eng:[["文法（教科書の順）",["jk_e1","sanbun","daimei","wr_eng2"]],["単語",["w_e5","kazu","w_j1","wt5","wt6","wt7","wr_eng"]],["並べかえ・英作文",["tl_eng","tl_eng2"]],["リスニング・発音",["ls1","ls2","ls3"]],["まとめ",["ch_eng"]]],
+ sci:[["単元1 生物",["jk_s1"]],["単元2 物質",["gas","sol","stc"]],["単元3 光・音",["lgt","snd"]],["まとめ",["wr_sci"]]],
+ soc:[["地理（教科書の順）",["jk_g1","eu","af","na","sa","oc"]],["歴史（時代の順）",["hs","hb","hj","kama"]],["まとめ",["wr_soc"]]],
+ mus:[["1学期",["mus1"]],["2学期（教科書の順）",["kasho","kigo","maou"]],["まとめ",["ch_mus"]]],
+ art:[["1学期",["art1"]],["2学期（教科書の順）",["iro","kosei","enogu","edo"]],["まとめ",["wr_art"]]],
+ pe:[["体育理論",["pt"]],["保健",["ph","ps"]],["まとめ",["wr_pe"]]],
+ tg:[["技術",["tw","tk"]],["家庭",["kg1","kg2","kg3","kg4"]],["まとめ",["wr_tg","ch_tg"]]]
+};
+function unitGroups(k){ const all=BANK[k].units, by=Object.fromEntries(all.map(u=>[u.id,u])), used=new Set(), out=[];
+  for(const [g,ids] of (UORDER[k]||[])){ const us=ids.map(i=>by[i]).filter(Boolean); us.forEach(u=>used.add(u.id)); if(us.length) out.push({g,us}); }
+  const rest=all.filter(u=>!used.has(u.id)); if(rest.length) out.push({g:"そのほか",us:rest}); return out; }
+
+
+/* ===== ミスノート ===== */
+const MISS_HOW=`<div class="acard" id="missnote"><h2>ミスノートの作り方</h2>
+  <div class="ptrow"><span>1</span><b>ノートを見開きで使う。左にまちがえた問題、右に正しい答えと解き方</b><span></span></div>
+  <div class="ptrow"><span>2</span><b>まちがえた理由を必ず1行書く（例：「符号のミス」「用語を覚えていなかった」「問題文の読みまちがい」）</b><span></span></div>
+  <div class="ptrow"><span>3</span><b>テスト・ワーク・アプリでまちがえた問題を全部入れる。アプリの分も紙に書き写す</b><span></span></div>
+  <div class="ptrow"><span>4</span><b>見直しは、その日の夜 → 3日後 → 1週間後。何も見ずに解けたら、問題の横に✓。✓が3つで卒業</b><span></span></div>
+  <div class="ptrow"><span>5</span><b>テスト前はミスノートだけを見直す。前日は新しいことをしないで、これだけ</b><span></span></div>
+  <div class="sub">自分の手で書き写して、理由を自分の言葉で書くこと自体が、いちばんの復習になるよ。</div></div>`;
+function missItems(){ const out=[], seen=new Set();
+  for(const [id,e] of Object.entries(SRS())){ const q=id.startsWith("gen:")?e.q:qById(id); if(q&&!seen.has(id)){ seen.add(id); out.push(q); } }
+  for(const id of Object.keys(store.wrong||{})){ const q=qById(id); if(q&&!seen.has(id)){ seen.add(id); out.push(q); } }
+  return out; }
+function missView(){ const items=missItems(), by={};
+  for(const q of items){ const k=UNIT_SUBJ[q.u]||"other"; (by[k]=by[k]||[]).push(q); }
+  const order=["jpn","mat","eng","sci","soc","mus","art","pe","tg","other"];
+  app.innerHTML=`<div class="top"><button class="back" data-go="home">← もどる</button></div>
+  <header><h1>ミスノート</h1><div class="sub">作り方と、アプリでまちがえた問題の一覧（紙のミスノートに書き写す元ネタ）</div></header>
+  ${MISS_HOW}
+  <h2 style="margin-top:18px">アプリでまちがえた問題（${items.length}問）</h2>
+  ${items.length?order.filter(k=>by[k]).map(k=>`<details class="jkd" open><summary><b>${k==="other"?"そのほか":BANK[k].name}</b><span class="sub">${by[k].length}問</span></summary>
+    ${by[k].map(q=>`<div class="miss"><div class="mq">${esc(q.q).replace(/\n/g,"<br>")}</div><div class="ma">答え：<b>${esc(q.t==="in"?(q.a||q.c)[0]:q.c[0])}</b></div>${q.e?`<div class="sub">${esc(q.e)}</div>`:""}<div class="sub">単元：${esc(unitName(q.u))}</div></div>`).join("")}</details>`).join("")
+  :`<p class="note">今はまちがえた問題はありません。アプリでまちがえると、ここにたまります。</p>`}
+  <p class="note">アプリの「復習」で正解を4回続けると、この一覧から消えます。</p>`; }
 
 if(daysTo("2026-11-20")<0){ for(const k of ["jpn","mat","eng","sci","soc"]) BANK[k].info="実力テスト 1/7（木）〜9（土） ／ 1・2学期の範囲 ／ 教科書・ワークと合わせて使おう"; for(const k of ["mus","art","pe","tg"]) BANK[k].info="次の定期テストに向けて ／ テスト2週間前から始めよう（ホームの「テスト勉強のやり方」）"; }
 const _unitName=unitName;
@@ -2548,7 +2593,7 @@ unitName=function(id){ return id==="dm_rev"?"今日の復習":id==="dm_wr"?"書�
 try{ srsMigrate(); }catch(e){}
 
 function render(){ renderCore(); try{ hwInit(); }catch(e){} }
-function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView, yy:yyList, yy1:yyView, top10:top10View})[S.view](); }
+function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView, yy:yyList, yy1:yyView, top10:top10View, miss:missView})[S.view](); }
 
 app.addEventListener("keydown", e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="ans"&&!e.isComposing){ e.preventDefault(); submitIn(); } });
 app.addEventListener("click", e=>{
