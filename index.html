@@ -224,6 +224,10 @@ svg.tr{width:100%;height:auto}.tr .gr{stroke:var(--line);stroke-width:1}.tr .goa
 .hwa{font-size:1.4rem;font-weight:700;margin:4px 0 8px}.hwok,.hwng{border:0;border-radius:12px;padding:12px;font-weight:700;color:#fff}.hwok{background:var(--good)}.hwng{background:var(--bad)}
 .hwimg{width:100%;max-height:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px}.hwtg{margin-bottom:8px}
 .ugrp{margin:14px 0 2px;font-size:1rem;color:var(--muted)}
+.yybody{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;line-height:1.9;font-size:.95rem;margin:10px 0}
+.yyin{width:100%;font-size:1rem;line-height:1.6;resize:vertical}.yycnt{margin:6px 0 10px}.yycnt span:first-child{font-weight:700;font-size:1.2rem}
+.yyr{margin-top:12px}.yykw{padding:4px 8px;border-radius:8px;margin-top:4px;background:var(--line)}.yykw.on{background:var(--good-soft);color:var(--good);font-weight:700}
+.yymodel{background:var(--accent-soft);border-radius:10px;padding:10px;margin:4px 0 6px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -1604,6 +1608,7 @@ function home(){
     <div class="count">${countTxt}</div>`}
     ${gamePanel(todayN)}
     ${JK_ON()?"":planCard()}
+    <div class="hbtns"><button class="sumbtn alt" data-go="top10">学年10位への勉強法<small>いつでも読める</small></button><button class="sumbtn alt" data-go="yy">時事の要約<small>50字にまとめる練習</small></button></div>
     <div class="hbtns"><button class="sumbtn alt" data-go="analysis">にがて分析<small>次にやる単元がわかる</small></button><button class="sumbtn" data-go="stats">成績まとめ<small>おうちの人に送る</small></button></div>
     ${days}
     <div class="badges"><h2>バッジ ${Object.keys(store.badges||{}).length}/${BADGES.length}</h2><div class="bgrid">${BADGES.map(b=>`<div class="bd ${(store.badges||{})[b.id]?"on":""}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join("")}</div></div>
@@ -1632,6 +1637,7 @@ function genFor(units, n){
   return out;
 }
 function start(mode){
+  if(mode==="yoyaku"){ S={view:"yy"}; return render(); }
   let pool;
   if(mode==="review") pool = Q.filter(q=>store.wrong[q.id]).concat(Object.values(store.wrongQ||{}));
   else if(mode==="weak") pool = weakQs().slice(0,PER_SET);
@@ -2315,7 +2321,7 @@ function jkCard(){ const k=dkey(new Date()), day=jkDay(k);
    ${jkModeHTML(day)}
    ${jkSlotHTML(day,true)}
    ${dn?`<div class="dmok">今日の計画を全部やりきった！（今日のメニュー達成あつかい +${MON.day}円）</div>`:`<div class="sub">全部チェックすると、今日のメニュー達成と同じあつかいになるよ。紙でやったものは、終わったら□をタップ。</div>`}
-   <div class="settings"><button class="tg" data-go="jk">1か月の計画を見る</button><button class="tg" data-go="howto">テスト勉強のやり方</button></div></div>`; }
+   <div class="settings"><button class="tg" data-go="jk">1か月の計画を見る</button><button class="tg" data-go="howto">テスト勉強のやり方</button><button class="tg" data-go="top10">学年10位への勉強法</button></div></div>`; }
 function jkView(){ const today=dkey(new Date()); let wk="", h="";
   for(const day of jkDays()){ const w=wkKey(day.d); if(w!==wk){ wk=w; h+=`<h2 class="jkw">${day.d.getMonth()+1}/${day.d.getDate()}の週</h2>`; }
     const lbl=`${day.d.getMonth()+1}/${day.d.getDate()}（${"日月火水木金土"[day.d.getDay()]}）`, dn=jkDone(day.k), past=dnum(day.d)<dnum(), fut=dnum(day.d)>=dnum();
@@ -2458,13 +2464,91 @@ function hwShow(){ const a=document.getElementById("hwans"); if(a) a.hidden=fals
 function hwJudge(ok){ const it=S.items[S.i]; if(it.pick!==null) return; const c=document.getElementById("hw"); try{ it.hwImg=c?c.toDataURL("image/png"):null; }catch(e){}
   answer("（手書き）", ok); }
 
+
+/* ===== 国語：時事の要約（約500字→50字） ===== */
+const YY=[{"id": "shodo", "date": "2026/12/1", "title": "「書道」が無形文化遺産に", "body": "　2026年12月1日、日本の「書道」が、ユネスコ（国連教育科学文化機関）の無形文化遺産に登録されることが決まった。中国のアモイで開かれた政府間委員会で審査され、正式に決定した。日本の無形文化遺産は、2024年の「伝統的酒造り」に続いて24件目となる。\n　書道は、筆や墨、すずり、紙を使い、伝統的な筆づかいで漢字や仮名を手で書く文化だ。年の初めの書き初めや手紙、冠婚葬祭での記名など、日本人の暮らしのさまざまな場面で親しまれてきた。今回の審査では、学校の授業や書道教室などを通じて、技法が若い世代にきちんと受けつがれている点が高く評価された。\n　日本は2024年に登録を提案したが、審査できる数に限りがあったため、その年は見送られ、2025年にもう一度提案していた。日本からはこれまでに、能楽や歌舞伎、和食などが登録されている。新しい案件の審査はほぼ2年に1件のため、次は「神楽」や「温泉文化」の登録をめざしている。\n　スマートフォンなどが広まり、手書きの文字にふれる機会は減っている。今回の登録が、手で文字を書くことの魅力を見直すきっかけになると期待されている。", "model": "日本の書道が、学校などで若い世代に受けつがれている点を評価され、ユネスコの無形文化遺産に登録された。", "kw": [["書道"], ["無形文化遺産"], ["登録"]], "tip": "「何が」「どうなったか」が中心。登録の日付や件数はけずってOK。"}, {"id": "nobel", "date": "2026/12/10", "title": "硤合憲三さんにノーベル化学賞", "body": "　2026年のノーベル化学賞に、東京理科大学名誉教授の硤合憲三（そあい・けんそう）さんが選ばれた。フランスのアンリ・カガンさんとの共同受賞で、授賞式は12月10日にスウェーデンのストックホルムで開かれる。日本人の化学賞受賞は硤合さんで10人目となり、前年の北川進さんに続いて2年連続となった。\n　物質をつくる分子の中には、右手と左手のように、形はそっくりでも鏡に映したように向きが反対のものがある。ところが、生き物の体をつくるアミノ酸などには、どちらか片方の形しか使われていない。なぜ片方だけなのかは、生命の大きななぞの一つだった。\n　硤合さんは1995年、ほんのわずかな片寄りがあると、反応がくり返されるうちにその片寄りがどんどん大きくなる反応を発見した。この発見が、生き物が片方の形だけを使うようになった理由を考える手がかりになると評価された。\n　受賞の対象になった研究の発表から、30年以上がたっている。ノーベル賞は、研究の価値が世界で認められるまでに、長い時間がかかることが多い。", "model": "硤合憲三さんが、鏡に映したように向きが反対の分子の片寄りが大きくなる反応を発見し、ノーベル化学賞を受賞した。", "kw": [["硤合", "そあい", "ソアイ"], ["ノーベル"], ["反応", "分子"]], "tip": "「だれが」「何を発見して」「どうなったか」。授賞式の場所や日本人何人目かはけずる。"}, {"id": "name", "date": "2026/12/3", "title": "赤ちゃんの名前、男の子は「朔」が初の1位", "body": "　明治安田生命保険は12月3日、2026年に生まれた子どもの名前の調査結果を発表した。男の子は「朔（さく）」が、1989年に調査を始めてから初めて1位になった。女の子は「陽葵（ひまり）」が、3年ぶりに1位にかえり咲いた。\n　「朔」は、新月や物事の始まりを意味する漢字だ。調査した会社は、「新しい時代を自分らしく切り開いてほしい」という親の願いが感じられると分析している。男の子の2位は「陽翔（はると）」、3位は「碧（あお）」で、明るさや自然のすがすがしさを感じさせる名前が上位に並んだ。女の子の2位は「紬（つむぎ）」、3位は「結愛（ゆあ）」だった。\n　読み方のランキングでは、男の子は「ハルト」が18年連続で1位となり、女の子は「ツムギ」がトップだった。\n　名前のランキングには、その年の出来事や社会の空気が表れるといわれる。2026年は記録的な猛暑や豪雨などの自然災害が相次いだ一方で、冬のオリンピックやサッカーのワールドカップなど、大きなスポーツの大会も続いた。名前には、どんな時代でも前向きに、自分らしく生きてほしいという親の思いがこめられている。", "model": "2026年生まれの名前調査で、男の子は物事の始まりを意味する「朔」が初めて1位、女の子は「陽葵」が1位だった。", "kw": [["朔"], ["陽葵", "ひまり"], ["1位", "一位"]], "tip": "男の子と女の子の1位がいちばん大事。2位・3位や読み方はけずる。"}, {"id": "kafun", "date": "2026/12/2", "title": "来年の花粉、西日本では多くなる予想", "body": "　気象情報会社のウェザーニューズは12月2日、2027年春の花粉の飛び方の予想を発表した。1月から2月にかけて全国的に気温が平年より高くなる見こみのため、スギ花粉は2月上旬から東海や西日本の一部で飛び始め、2月中旬には広い範囲で飛び始めるという。\n　飛ぶ量は、地域によって大きくちがう。中国・四国・九州では、前の年や平年を上回る見こみだ。一方、東北から近畿にかけては、前の年や平年より少なくなると予想されている。全国の平均では、2026年の67％、平年の88％になる見通しだ。\n　花粉の量は、前の年の夏の天気と深い関係がある。夏に気温が高く日照時間が長いと、花粉をつくる雄花がたくさん育つ。また、たくさん飛んだ年の次の年は、その反動で少なくなりやすい。2026年は東北や関東などで記録的な大量飛散となったため、2027年はその反動で少なくなると考えられている。\n　花粉症の人は、飛び始める前から早めに対策をすることが大切だ。兵庫県をふくむ近畿は少なめの予想だが、油断はできない。", "model": "2027年春のスギ花粉は2月上旬から飛び始め、中国・四国・九州では多く、東北から近畿では少なくなる予想だ。", "kw": [["花粉"], ["2月", "二月"], ["九州", "四国", "西日本", "中国"]], "tip": "「いつから」と「どこで多い・少ない」が中心。パーセントの数字はけずる。"}, {"id": "kanji", "date": "2026/12/14", "title": "「今年の漢字」は12月14日に発表", "body": "　その年の世の中を表す漢字一字を全国から募集する「今年の漢字」が、12月14日に京都の清水寺で発表される。主催は日本漢字能力検定協会で、1995年に始まり、今年で32回目をむかえる。応募は12月9日でしめ切られた。\n　発表の日には、清水寺の森清範貫主（かんす）が、縦1.5メートル、横1.3メートルの大きな和紙に、いちばん応募が多かった漢字を筆で書き上げる。1位だけでなく、20位までのランキングも公表される。\n　これまでに選ばれた漢字には、その年の出来事が表れている。第1回の1995年は、阪神・淡路大震災があったことから「震」が選ばれた。2020年は感染症の広がりから「密」、2022年はロシアのウクライナ侵攻などから「戦」が選ばれた。去年の2025年は、各地でクマが人の住む地域に出て大きな問題になり、「熊」が選ばれた。\n　2026年も、自然災害や国際情勢の変化、スポーツの大会など、さまざまな出来事があった。自分なら今年をどんな漢字一字で表すか、考えてみるのもおもしろい。", "model": "その年の世の中を表す漢字一字を選ぶ「今年の漢字」が、12月14日に京都の清水寺で発表される。", "kw": [["今年の漢字"], ["12月14日", "十二月十四日"], ["清水寺"]], "tip": "「何が」「いつ」「どこで」発表されるか。過去の漢字の例はけずる。"}];
+BANK.jpn.units.push({id:"yoyaku",name:"時事の要約（50字）",desc:"約500字のニュースを、50字くらいにまとめる練習"});
+UNIT_SUBJ.yoyaku="jpn"; PAGES.yoyaku="要約のコツ：①だれが・何が ②どうした ③大事な理由を1つ。数字や例はけずる";
+function yyStore(){ return store.yy||(store.yy={}); }
+function yyList(){ const r=yyStore();
+  app.innerHTML=`<div class="top"><button class="back" data-go="home">← もどる</button></div>
+  <header><h1>時事の要約</h1><div class="sub">約500字のニュースを読んで、50字くらいにまとめよう。国語の読解力と、社会の時事問題の両方の練習になるよ。</div></header>
+  <div class="acard"><h2>要約の3ステップ</h2>
+   <div class="ptrow"><span>1</span><b>「だれが（何が）」「どうした」を見つける</b><span></span></div>
+   <div class="ptrow"><span>2</span><b>理由や結果を、いちばん大事なものだけ1つ足す</b><span></span></div>
+   <div class="ptrow"><span>3</span><b>数字・例・日付はけずる。40〜60字に入れば合格</b><span></span></div></div>
+  ${YY.map(a=>{ const x=r[a.id]; return `<button class="ubtn" data-yy="${a.id}"><span class="n">${esc(a.title)}</span><span class="d">${a.date}</span><span class="best">${x?(x.self==="o"?"○":x.self==="s"?"△":"×"):"未"}</span></button>`; }).join("")}
+  <p class="note">ニュースは、写真やプリントを送ってもらえれば、その週の話題を追加します。</p>`; }
+function yyView(){ const a=YY.find(x=>x.id===S.yy); const r=yyStore()[a.id];
+  app.innerHTML=`<div class="top"><button class="back" data-go="yy">← もどる</button></div>
+  <header><h1>${esc(a.title)}</h1><div class="sub">${a.date}のニュース（${a.body.replace(/\n/g,"").length}字）</div></header>
+  <div class="yybody">${esc(a.body).replace(/\n/g,"<br>")}</div>
+  <div class="acard"><h2>50字くらいに要約しよう</h2>
+   <textarea id="yyin" class="inp yyin" rows="4" placeholder="ここに要約を書く（40〜60字）">${r?esc(r.txt):""}</textarea>
+   <div class="yycnt"><span id="yyn">0</span>字　<span class="sub">（目標 40〜60字）</span></div>
+   <button class="primary" data-yychk>答え合わせ</button><div id="yyres"></div></div>`;
+  const t=document.getElementById("yyin"), n=document.getElementById("yyn"); const up=()=>{ n.textContent=t.value.replace(/\s/g,"").length; }; t.addEventListener("input",up); up();
+  if(r) yyCheck(true); }
+function yyCheck(again){ const a=YY.find(x=>x.id===S.yy), v=(document.getElementById("yyin").value||"").replace(/\s/g,""); if(!v&&!again) return;
+  const len=v.length, ok=a.kw.map(k=>k.some(w=>v.includes(w)));
+  const lenMsg= len<30?"短すぎるよ。大事なことが入っているか確認しよう":len<40?"少し短め。理由か結果を1つ足してみよう":len<=60?"ちょうどいい長さ！":len<=80?"少し長い。数字や例をけずろう":"長すぎるよ。いちばん大事なことだけ残そう";
+  document.getElementById("yyres").innerHTML=`<div class="yyr"><div><b>${len}字</b>：${lenMsg}</div>
+   <div class="sub" style="margin-top:6px">大事な言葉が入っているか</div>
+   ${a.kw.map((k,i)=>`<div class="yykw ${ok[i]?"on":""}">${ok[i]?"✓":"・"} ${esc(k[0])}</div>`).join("")}
+   <div class="sub" style="margin-top:8px">お手本（${a.model.length}字）</div><div class="yymodel">${esc(a.model)}</div>
+   <div class="sub">コツ：${esc(a.tip)}</div>
+   <div class="sub" style="margin-top:8px">お手本とくらべて、自分で採点しよう</div>
+   <div class="hwbtns" style="grid-template-columns:1fr 1fr 1fr"><button class="hwok" data-yyself="o">○ できた</button><button class="tg" data-yyself="s">△ おしい</button><button class="hwng" data-yyself="x">× もう一回</button></div></div>`;
+  S.yyTxt=v; S.yyLen=len; S.yyKw=ok.filter(Boolean).length; }
+function yySelf(m){ const a=YY.find(x=>x.id===S.yy); yyStore()[a.id]={txt:S.yyTxt||"",len:S.yyLen||0,kw:S.yyKw||0,self:m,d:dkey(new Date())};
+  store.daily[today()]=(store.daily[today()]||0)+1; save(); if(m==="o") setTimeout(confetti,50); S={view:"yy"}; render(); }
+
+/* ===== 学年10位への勉強法 ===== */
+function top10View(){ app.innerHTML=`<div class="top"><button class="back" data-go="home">← もどる</button></div>
+ <header><h1>学年10位への勉強法</h1><div class="sub">塾の先生の立場から、こうだい専用にまとめたプラン</div></header>
+ <div class="acard"><h2>1．今の位置と目標</h2>
+  <div class="ptrow"><span>2学期期末</span><b>9教科 534点（平均＋34点）</b><span>75位前後</span></div>
+  <div class="ptrow"><span>50位ライン</span><b>約590点</b><span>1教科 約66点</span></div>
+  <div class="ptrow"><span>30位ライン</span><b>約640点</b><span>1教科 約71点</span></div>
+  <div class="ptrow"><span>10位ライン</span><b>約735点</b><span>1教科 約82点</span></div>
+  <div class="sub">10位まではあと約200点。1回では届かないので、段階で目標を置こう。<br>
+  <b>学年末（3月）：50位以内 → 2年1学期：30位以内 → 2年2学期：10位以内</b><br>
+  1学期中間では5教科427点（1教科85点）を取れている。力はある。足りないのは「毎日つみ上げて、点数を保つしくみ」だけ。</div></div>
+ <div class="acard"><h2>2．直す3つのクセ</h2>
+  <div class="ptrow"><span>①</span><b>テスト前だけ詰めこむ → 毎日少しずつ。国語85→51→48、理科88→74→80→57と点数の上下が大きいのは、終わると忘れているサイン</b><span></span></div>
+  <div class="ptrow"><span>②</span><b>「わかる」で止まる → 「書ける」まで。選ぶ問題はできるのに、用語を書く問題で落としている。手書きモードで書いて覚えよう</b><span></span></div>
+  <div class="ptrow"><span>③</span><b>空らんを残す → 空らんゼロ。社会と保体で20点以上を空らんで落とした。わからなくても必ず何か書く</b><span></span></div></div>
+ <div class="acard"><h2>3．毎日の勉強時間</h2>
+  <div class="ptrow"><span>平日</span><b>朝6:00〜6:30／夕方17:30〜19:00／夜20:30〜21:00</b><span>2時間半</span></div>
+  <div class="ptrow"><span>土日・休み</span><b>朝7:00〜8:00／昼14:00〜16:00／夜20:00〜21:00</b><span>4時間</span></div>
+  <div class="sub">朝：アプリの復習と音読（頭が起きる）<br>夕方：数学・英語・日替わり科目（いちばん集中できる時間に重い科目）<br>夜：暗記と、その日のまちがい直し（寝る前の暗記は残りやすい）<br>30分ごとに5分休む。予定がある日は「午前に」「夜に」「軽め」に切りかえる。</div></div>
+ <div class="acard"><h2>4．教科ごとのやり方</h2>
+  <div class="ptrow"><span>数学</span><b>ワークの基本問題 → まちがえた問題を何も見ずに解き直す。計算は毎日。文章題は図や表をかいてから式を作る</b><span></span></div>
+  <div class="ptrow"><span>英語</span><b>教科書の本文を毎日音読。単語は書いて覚える。文法は「主語＋動詞」から組み立てる</b><span></span></div>
+  <div class="ptrow"><span>国語</span><b>漢字は毎日5個。読解は「線の部分を言いかえている文」をさがす練習。時事の要約で、まとめる力をつける</b><span></span></div>
+  <div class="ptrow"><span>理科</span><b>用語は書いて覚える。計算（密度・濃度・音の速さ）は公式を書いてから解く。実験は「結果からわかること」を文で言えるように</b><span></span></div>
+  <div class="ptrow"><span>社会</span><b>地図・年表を自分で書く。国の特色は「資源・言語・農業」をセットで。用語は漢字で</b><span></span></div>
+  <div class="ptrow"><span>副教科</span><b>テスト2週間前から1日10〜15分。プリントと教科書の太字を書いて覚える（「テスト勉強のやり方」を見よう）</b><span></span></div></div>
+ <div class="acard"><h2>5．テスト前のスケジュール</h2>
+  <div class="ptrow"><span>3週間前</span><b>ワーク1周目・提出物を終わらせる</b><span></span></div>
+  <div class="ptrow"><span>2週間前</span><b>ワーク2周目（まちがえた問題だけ）／副教科を始める</b><span></span></div>
+  <div class="ptrow"><span>1週間前</span><b>前のテスト・予想問題を時間を計って解く</b><span></span></div>
+  <div class="ptrow"><span>前日</span><b>ミスノートだけ。新しいことはしない。早く寝る</b><span></span></div></div>
+ <div class="acard"><h2>6．点数が上がる5つのルール</h2>
+  <div class="ptrow"><span>1</span><b>授業の日のうちに、ノートを見返して3行で書く</b><span></span></div>
+  <div class="ptrow"><span>2</span><b>ミスノート：まちがえた問題・正しい答え・まちがえた理由を1行</b><span></span></div>
+  <div class="ptrow"><span>3</span><b>人に説明できたら合格。説明できないところは、まだ覚えていない</b><span></span></div>
+  <div class="ptrow"><span>4</span><b>空らんゼロ。記号問題は必ずどれかを選ぶ</b><span></span></div>
+  <div class="ptrow"><span>5</span><b>勉強中、スマホはアプリを使うときだけ。それ以外は別の部屋に</b><span></span></div></div>
+ <div class="acard"><h2>7．ふりかえり</h2><div class="sub">毎週日曜に15分、お父さんと「勉強時間」「アプリの記録」「空らんゼロが守れたか」を見る。うまくいかなかった週は、どう直すかを自分で決めよう。続けた分だけ、点数は必ずついてくる。</div></div>`; }
+
 if(daysTo("2026-11-20")<0){ for(const k of ["jpn","mat","eng","sci","soc"]) BANK[k].info="実力テスト 1/7（木）〜9（土） ／ 1・2学期の範囲 ／ 教科書・ワークと合わせて使おう"; for(const k of ["mus","art","pe","tg"]) BANK[k].info="次の定期テストに向けて ／ テスト2週間前から始めよう（ホームの「テスト勉強のやり方」）"; }
 const _unitName=unitName;
 unitName=function(id){ return id==="dm_rev"?"今日の復習":id==="dm_wr"?"書く問題":id==="dm_wd"?"英単語":id==="wt57_50"?"英単語テスト 50問":_unitName(id); };
 try{ srsMigrate(); }catch(e){}
 
 function render(){ renderCore(); try{ hwInit(); }catch(e){} }
-function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView})[S.view](); }
+function renderCore(){ ({home, subj, quiz, result, stats, analysis, timer:timerView, tdone, plan:planView, pay:payView, jk:jkView, howto:howtoView, yy:yyList, yy1:yyView, top10:top10View})[S.view](); }
 
 app.addEventListener("keydown", e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="ans"&&!e.isComposing){ e.preventDefault(); submitIn(); } });
 app.addEventListener("click", e=>{
@@ -2477,6 +2561,9 @@ app.addEventListener("click", e=>{
   else if("retry" in t.dataset){ retryWrong(); }
   else if("copy" in t.dataset){ doCopy(); }
   else if("insub" in t.dataset){ submitIn(); }
+  else if(t.dataset.yy){ S={view:"yy1",yy:t.dataset.yy}; render(); window.scrollTo(0,0); }
+  else if("yychk" in t.dataset){ yyCheck(false); }
+  else if(t.dataset.yyself){ yySelf(t.dataset.yyself); window.scrollTo(0,0); }
   else if("hwtoggle" in t.dataset){ store.hw=!store.hw; save(); render(); }
   else if("hwclear" in t.dataset){ hwClear(); }
   else if("hwshow" in t.dataset){ hwShow(); }
